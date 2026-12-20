@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>個人自我介紹｜AI 協作與作品集展示</title>
+  <style>
+    /* =========================================
+       設計權杖 (Design Tokens) 與深淺色主題變數
+       ========================================= */
+    :root {
+      --bg-primary: #f8fafc;
+      --bg-secondary: #ffffff;
+      --bg-elevated: rgba(255, 255, 255, 0.85);
+      --bg-muted: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --accent-primary: #2563eb;
+      --accent-secondary: #7c3aed;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 40px -12px rgba(37, 99, 235, 0.16);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-full: 9999px;
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    html.dark {
+      --bg-primary: #0b1120;
+      --bg-secondary: #111827;
+      --bg-elevated: rgba(17, 24, 39, 0.85);
+      --bg-muted: #1e293b;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #1f2937;
+      --accent-primary: #60a5fa;
+      --accent-secondary: #a78bfa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 28px -6px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 24px 48px -12px rgba(96, 165, 250, 0.18);
+    }
+
+    /* =========================================
+       基礎重置與排版
+       ========================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.7;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    section {
+      padding: 76px 0;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      background: var(--accent-soft);
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .section-desc {
+      margin: 6px 0 0;
+      color: var(--text-secondary);
+      max-width: 620px;
+    }
+
+    /* =========================================
+       頂部導覽列
+       ========================================= */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+      background: var(--bg-muted);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-btn, .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      min-height: 40px;
+    }
+
+    .icon-btn:hover, .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+      border-color: var(--accent-primary);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: #fff;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      box-shadow: var(--shadow-lg);
+      border: none;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    /* =========================================
+       Hero 區塊
+       ========================================= */
+    .hero {
+      position: relative;
+      padding: 72px 0 56px;
+      overflow: hidden;
+    }
+
+    .hero-glow {
+      position: absolute;
+      top: -120px;
+      right: -120px;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.22), transparent 70%);
+      pointer-events: none;
+      filter: blur(20px);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+    }
+
+    .hero-title {
+      margin: 0 0 12px;
+      font-size: clamp(2.1rem, 4.6vw, 3.3rem);
+      line-height: 1.18;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .typewriter-wrap {
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 600;
+      color: var(--text-secondary);
+      min-height: 2.1em;
+      margin-bottom: 18px;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.15em;
+      background: var(--accent-primary);
+      vertical-align: text-bottom;
+      margin-left: 3px;
+      animation: blink 0.9s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .hero-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .avatar-box {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .avatar-svg {
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      flex-shrink: 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .stat-item {
+      background: var(--bg-muted);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--accent-primary);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================
+       卡片與語氣切換區
+       ========================================= */
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .tone-tabs {
+      display: inline-flex;
+      background: var(--bg-muted);
+      padding: 5px;
+      border-radius: var(--radius-sm);
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .tone-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .tone-btn.active {
+      background: var(--bg-secondary);
+      color: var(--accent-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .bio-output {
+      margin-top: 18px;
+      font-size: 1.02rem;
+      color: var(--text-primary);
+      white-space: pre-line;
+    }
+
+    .highlights-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .highlight-box {
+      background: var(--bg-muted);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+    }
+
+    .highlight-box h4 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+    }
+
+    .highlight-box p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    /* =========================================
+       技能區（雷達圖 + 進度條 + 篩選）
+       ========================================= */
+    .skills-layout {
+      display: grid;
+      grid-template-columns: 0.95fr 1.25fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .chip {
+      border: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .chip.active, .chip:hover {
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+      border-color: var(--accent-primary);
+    }
+
+    .skill-row {
+      margin-bottom: 16px;
+    }
+
+    .skill-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: var(--radius-full);
+      background: var(--bg-muted);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* =========================================
+       專案與作品集卡片
+       ========================================= */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .project-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      cursor: pointer;
+    }
+
+    .project-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-primary);
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    /* =========================================
+       學習與經歷時間軸
+       ========================================= */
+    .timeline {
+      position: relative;
+      padding-left: 28px;
+      border-left: 2px solid var(--border-color);
+      display: grid;
+      gap: 22px;
+    }
+
+    .timeline-item {
+      position: relative;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -35px;
+      top: 6px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .timeline-date {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+    }
+
+    /* =========================================
+       互動留言板 & 作業繳交小工具
+       ========================================= */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-secondary);
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-size: 0.94rem;
+      transition: var(--transition);
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .guestbook-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .guest-item {
+      background: var(--bg-muted);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+
+    .guest-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .preview-box {
+      background: var(--bg-primary);
+      border: 1px dashed var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+      color: var(--text-secondary);
+      margin-top: 12px;
+    }
+
+    /* =========================================
+       Modal 詳情視窗
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 620px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-lg);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    /* =========================================
+       Toast 通知
+       ========================================= */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--text-primary);
+      color: var(--bg-primary);
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: var(--transition);
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =========================================
+       Footer
+       ========================================= */
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding: 32px 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    /* =========================================
+       響應式設計 (RWD)
+       ========================================= */
+    @media (max-width: 960px) {
+      .hero-grid, .skills-layout, .two-col {
+        grid-template-columns: 1fr;
+      }
+      .projects-grid, .highlights-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .menu-toggle {
+        display: inline-flex;
+      }
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 68px;
+        left: 0;
+        right: 0;
+        background: var(--bg-secondary);
+        border-bottom: 1px solid var(--border-color);
+        padding: 14px 20px;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .nav-links.open {
+        display: flex;
+      }
+      .projects-grid, .highlights-grid, .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 頂部導覽列 -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">AI</span>
+        <span id="navBrandName">你的姓名／暱稱</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="主導覽">
+        <a href="#about">關於我</a>
+        <a href="#skills">技能</a>
+        <a href="#projects">作品集</a>
+        <a href="#timeline">歷程</a>
+        <a href="#guestbook">留言問答</a>
+        <a href="#submission">作業繳交</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="切換深淺色主題" title="切換深淺色主題">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">深色</span>
+        </button>
+        <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-label="開啟選單">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero 區塊 -->
+  <section class="hero" id="top">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-pill">
+          <span class="dot-live"></span>
+          <span>Gemini 協作生成・可離線單檔展示</span>
+        </div>
+        <h1 class="hero-title">
+          你好，我是 <span class="gradient-text" id="heroName">你的姓名／暱稱</span>
+        </h1>
+        <div class="typewriter-wrap">
+          <span id="typewriterText"></span><span class="cursor"></span>
+        </div>
+        <p class="section-desc" id="heroSummary">
+          這是一份結合個人特質、AI 協作視角與互動作品集的單檔網頁。你可以直接編輯下方「作業繳交資訊填寫小工具」，快速整理 Gemini 對話連結、GitHub 網址與功能摘要。
+        </p>
+
+        <div class="hero-actions">
+          <a href="#projects" class="btn btn-primary">查看作品集</a>
+          <button class="btn" id="copyEmailBtn" type="button">複製 Email</button>
+          <a href="#submission" class="btn">填寫作業繳交</a>
+        </div>
+      </div>
+
+      <aside class="hero-card">
+        <div class="avatar-box">
+          <!-- 內嵌 SVG 頭像佔位符（無外部依賴） -->
+          <svg class="avatar-svg" viewBox="0 0 80 80" role="img" aria-label="個人頭像">
+            <defs>
+              <linearGradient id="avatarGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#2563eb" />
+                <stop offset="100%" stop-color="#7c3aed" />
+              </linearGradient>
+            </defs>
+            <rect width="80" height="80" rx="20" fill="url(#avatarGrad)" />
+            <circle cx="40" cy="31" r="13" fill="#ffffff" fill-opacity="0.92" />
+            <path d="M18 68 C22 52, 58 52, 62 68" fill="#ffffff" fill-opacity="0.92" />
+          </svg>
+          <div>
+            <div style="font-weight: 800; font-size: 1.1rem;" id="cardName">你的姓名／暱稱</div>
+            <div style="color: var(--text-muted); font-size: 0.9rem;" id="cardRole">科系 / 職稱佔位符・台灣</div>
+            <div style="color: var(--accent-primary); font-size: 0.85rem; margin-top: 2px;" id="cardEmail">student@example.edu.tw</div>
+          </div>
+        </div>
+
+        <p style="margin: 0; font-size: 0.92rem; color: var(--text-secondary);">
+          <strong>AI 協作亮點：</strong>善於透過多輪提示工程拆解問題、驗證程式邏輯，並將構想快速轉化為可展示的原型。
+        </p>
+
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-num">3 種</div>
+            <div class="stat-label">自介語氣</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">1 檔</div>
+            <div class="stat-label">離線可開</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">100%</div>
+            <div class="stat-label">響應式</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 關於我與 AI 協作視角 -->
+  <section id="about">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="section-tag">About &amp; AI Perspective</div>
+          <h2 class="section-title">關於我與 AI 協作視角</h2>
+          <p class="section-desc">切換不同語氣版本，檢視同一份自我介紹在日常交流、簡報開場與履歷投遞時的呈現方式。</p>
+        </div>
+        <div class="tone-tabs" role="tablist" aria-label="自我介紹語氣切換">
+          <button class="tone-btn active" data-tone="general" role="tab" aria-selected="true">一般版</button>
+          <button class="tone-btn" data-tone="concise" role="tab" aria-selected="false">精簡版</button>
+          <button class="tone-btn" data-tone="resume" role="tab" aria-selected="false">履歷版</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+          <strong id="toneHeading" style="color: var(--accent-primary);">一般版（自然親切、展現真實學習脈絡）</strong>
+          <button class="btn" id="copyBioBtn" type="button">複製目前版本</button>
+        </div>
+        <div class="bio-output" id="bioOutput"></div>
+
+        <div class="highlights-grid">
+          <div class="highlight-box">
+            <h4>🎯 問題拆解能力</h4>
+            <p>先釐清目標與限制條件，再與 Gemini 討論架構、邊界案例與替代方案。</p>
+          </div>
+          <div class="highlight-box">
+            <h4>🔍 批判與驗證習慣</h4>
+            <p>不盲目貼上生成結果，會實際測試互動、檢查可讀性與潛在錯誤。</p>
+          </div>
+          <div class="highlight-box">
+            <h4>🚀 快速原型交付</h4>
+            <p>將想法濃縮為單檔網頁或可重現的 GitHub 專案，方便展示與迭代。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 技能雷達/進度條與篩選標籤 -->
+  <section id="skills">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="section-tag">Skills &amp; Radar</div>
+          <h2 class="section-title">技能分佈與篩選</h2>
+          <p class="section-desc">結合 Canvas 雷達圖與分類進度條，快速呈現目前的能力結構。</p>
+        </div>
+      </div>
+
+      <div class="skills-layout">
+        <div class="card">
+          <h3 style="margin: 0 0 12px; font-size: 1.05rem;">能力雷達圖</h3>
+          <canvas id="radarCanvas" aria-label="技能雷達圖"></canvas>
+        </div>
+
+        <div class="card">
+          <div class="filter-bar" id="skillFilters" role="group" aria-label="技能分類篩選">
+            <button class="chip active" data-category="all">全部</button>
+            <button class="chip" data-category="ai">AI 協作</button>
+            <button class="chip" data-category="web">前端開發</button>
+            <button class="chip" data-category="tools">工程與協作</button>
+          </div>
+          <div id="skillBars"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 專案與作品集卡片 -->
+  <section id="projects">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="section-tag">Portfolio</div>
+          <h2 class="section-title">專案與作品集</h2>
+          <p class="section-desc">點擊任一張卡片可開啟詳情 Modal，查看設計動機、AI 協作紀錄與改進方向。</p>
+        </div>
+        <div class="filter-bar" id="projectFilters" style="margin-bottom:0;">
+          <button class="chip active" data-filter="all">全部</button>
+          <button class="chip" data-filter="ai">AI 應用</button>
+          <button class="chip" data-filter="web">網頁互動</button>
+          <button class="chip" data-filter="workflow">工作流</button>
+        </div>
+      </div>
+
+      <div class="projects-grid" id="projectsGrid"></div>
+    </div>
+  </section>
+
+  <!-- 學習/經歷時間軸 -->
+  <section id="timeline">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="section-tag">Journey</div>
+          <h2 class="section-title">學習與經歷時間軸</h2>
+          <p class="section-desc">記錄從基礎探索到 AI 協作實作的關鍵節點。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="timeline" id="timelineList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 互動式訪客留言/問答模擬區 & 作業繳交小工具 -->
+  <section id="guestbook">
+    <div class="container two-col">
+      <!-- 訪客留言/問答 -->
+      <div class="card">
+        <div class="section-tag">Interactive Q&amp;A</div>
+        <h2 class="section-title" style="font-size:1.5rem;">訪客留言 / 問答模擬</h2>
+        <p class="section-desc" style="margin-bottom:16px;">留言會儲存在瀏覽器 <code>localStorage</code>，重新整理後仍可保留。</p>
+
+        <form id="guestForm">
+          <div class="form-group">
+            <label for="guestName">暱稱或身份</label>
+            <input class="input" id="guestName" type="text" placeholder="例如：課程助教 / 同學 A" required />
+          </div>
+          <div class="form-group">
+            <label for="guestMsg">留言或提問</label>
+            <textarea class="textarea" id="guestMsg" rows="3" placeholder="例如：你在和 Gemini 討論時最常修正哪個部分？" required></textarea>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" type="submit">送出留言</button>
+            <button class="btn" id="clearGuestBtn" type="button">重設範例留言</button>
+          </div>
+        </form>
+
+        <div class="guestbook-list" id="guestbookList"></div>
+      </div>
+
+      <!-- 作業繳交資訊填寫小工具 -->
+      <div class="card" id="submission">
+        <div class="section-tag">Assignment Helper</div>
+        <h2 class="section-title" style="font-size:1.5rem;">作業繳交資訊填寫小工具</h2>
+        <p class="section-desc" style="margin-bottom:16px;">填入你的對話連結、GitHub 網址與功能摘要，即時預覽並一鍵複製繳交文字。</p>
+
+        <div class="form-group">
+          <label for="subName">姓名／暱稱</label>
+          <input class="input" id="subName" type="text" value="你的姓名／暱稱" />
+        </div>
+        <div class="form-group">
+          <label for="subChatUrl">Gemini / ChatGPT 對話網址</label>
+          <input class="input" id="subChatUrl" type="url" placeholder="https://gemini.google.com/share/..." />
+        </div>
+        <div class="form-group">
+          <label for="subGithubUrl">GitHub 專案／Pages 網址</label>
+          <input class="input" id="subGithubUrl" type="url" placeholder="https://github.com/username/repo" />
+        </div>
+        <div class="form-group">
+          <label for="subSummary">網頁功能性簡要說明</label>
+          <textarea class="textarea" id="subSummary" rows="3">單檔離線可開的個人自我介紹網頁，支援深淺色主題、三種自介語氣切換、技能雷達圖與篩選、作品集 Modal、本地留言板與作業繳交複製小工具。</textarea>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="copySubmissionBtn" type="button">一鍵複製繳交文字</button>
+          <button class="btn" id="applyProfileBtn" type="button">同步姓名至上方網頁</button>
+        </div>
+
+        <div class="preview-box" id="submissionPreview"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-inner">
+      <div>© <span id="year"></span> <span id="footerName">你的姓名／暱稱</span>・單檔 HTML 自我介紹展示</div>
+      <div style="display:flex; gap:14px; flex-wrap:wrap;">
+        <a href="#top">回到頂部</a>
+        <a href="#submission">繳交小工具</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 專案詳情 Modal -->
+  <div class="modal-backdrop" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+        <div>
+          <div class="section-tag" id="modalCategory">專案詳情</div>
+          <h3 id="modalTitle" style="margin:0; font-size:1.4rem;"></h3>
+        </div>
+        <button class="icon-btn" id="closeModalBtn" type="button" aria-label="關閉視窗">✕</button>
+      </div>
+      <p id="modalDesc" style="color: var(--text-secondary); margin-top:14px;"></p>
+      <div id="modalTags" class="tag-list" style="margin-bottom:16px;"></div>
+      <div class="highlight-box" style="margin-bottom:12px;">
+        <h4>🤖 AI 協作重點</h4>
+        <p id="modalAiNote"></p>
+      </div>
+      <div class="highlight-box">
+        <h4>✨ 成果與下一步</h4>
+        <p id="modalOutcome"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================
+         資料設定區（可依個人需求直接修改）
+         ========================================= */
+      const BIO_DATA = {
+        general: {
+          heading: '一般版（自然親切、展現真實學習脈絡）',
+          text: `嗨！我是【你的姓名／暱稱】，平常喜歡把抽象的想法拆成可以動手驗證的小工具。這次作業我先和 Gemini 聊了我的學習背景、興趣與容易卡關的地方，讓它幫我整理出更有條理的自我介紹架構，再由我親自調整語氣、設計互動細節與排版。\n\n對我來說，AI 最好的角色不是替我寫完一切，而是像一位隨時在線的討論夥伴，陪我把「大概想做什麼」推進到「真的能展示給別人看」。`
+        },
+        concise: {
+          heading: '精簡版（30 秒快速破冰）',
+          text: `我是【你的姓名／暱稱】，專注於將想法快速轉化為可互動網頁與實用工具。擅長與 Gemini 進行多輪需求拆解與除錯，並以單檔 HTML + GitHub 流程完成清楚可展示的成果。`
+        },
+        resume: {
+          heading: '履歷版（強調協作方法、交付能力與工程素養）',
+          text: `具備良好的問題拆解與 AI 協作實務經驗，能透過結構化提示詞引導生成式 AI 產出原型，並進行人工審閱、邊界測試與介面優化。熟悉語意化 HTML/CSS/JavaScript、響應式設計與 Git/GitHub 版本控管，能獨立完成從構思、實作到文件整理的端到端交付。`
+        }
+      };
+
+      const TYPEWRITER_ROLES = [
+        'AI 協作創作者・把想法變成可互動原型',
+        '重視結構化思考與實際驗證的學習者',
+        '單檔網頁與 GitHub 展示工作流實踐者'
+      ];
+
+      const SKILLS = [
+        { name: '提示詞拆解與多輪對話', level: 90, category: 'ai' },
+        { name: 'AI 輸出審閱與除錯驗證', level: 85, category: 'ai' },
+        { name: '語意化 HTML & 響應式排版', level: 88, category: 'web' },
+        { name: 'JavaScript 互動與狀態管理', level: 80, category: 'web' },
+        { name: 'Git / GitHub 上傳與展示', level: 82, category: 'tools' },
+        { name: '文件整理與簡報表達', level: 86, category: 'tools' }
+      ];
+
+      const PROJECTS = [
+        {
+          id: 'intro-page',
+          title: 'AI 協作個人自我介紹單檔網頁',
+          category: 'web',
+          categoryLabel: '網頁互動',
+          summary: '無外部依賴即可離線開啟的個人主頁，整合語氣切換、雷達圖、留言板與繳交小工具。',
+          tags: ['HTML5', 'CSS Variables', 'Vanilla JS', 'localStorage'],
+          aiNote: '先請 Gemini 盤點作業需求與資訊架構，再針對 RWD 與離線可用性做一輪收斂。',
+          outcome: '可直接上傳至 GitHub 並開啟 GitHub Pages 展示，同時保留本地編輯彈性。'
+        },
+        {
+          id: 'prompt-playbook',
+          title: '個人化自介對話紀錄整理',
+          category: 'ai',
+          categoryLabel: 'AI 應用',
+          summary: '透過引導 Gemini 追問我的經驗與盲點，產出一般版、精簡版與履歷版三種敘事。',
+          tags: ['Gemini', 'Prompting', 'Tone Switching'],
+          aiNote: '要求 AI 標註「推測成分」，避免把沒做過的事寫進履歷版。',
+          outcome: '建立可重複使用的自我介紹草稿庫，方便依不同場合微調。'
+        },
+        {
+          id: 'github-workflow',
+          title: '作業繳交資訊標準化清單',
+          category: 'workflow',
+          categoryLabel: '工作流',
+          summary: '將對話連結、GitHub 網址與功能摘要集中填寫並一鍵複製，降低繳交漏填風險。',
+          tags: ['Workflow', 'Clipboard', 'QA Checklist'],
+          aiNote: '與 AI 一起列出老師最在意的三個審查重點：互動度、可讀性與連結有效性。',
+          outcome: '縮短繳交前檢查時間，讓說明文字更精準。'
+        }
+      ];
+
+      const TIMELINE = [
+        {
+          date: '階段一・認識自己與 AI',
+          title: '與 Gemini 展開多輪自我介紹對話',
+          desc: '從日常習慣、課程專長到未來方向進行梳理，建立第一版個人畫像。'
+        },
+        {
+          date: '階段二・原型設計',
+          title: '規劃單檔網頁與互動模組',
+          desc: '決定採用深淺色主題、技能視覺化與可複製的繳交小工具，兼顧美感與實用性。'
+        },
+        {
+          date: '階段三・部署與繳交',
+          title: '上傳 GitHub 並整理作業連結',
+          desc: '確認離線與瀏覽器預覽皆正常後，填寫對話網址、GitHub 網址與功能摘要。'
+        }
+      ];
+
+      const DEFAULT_GUESTBOOK = [
+        {
+          name: '課程示範留言',
+          msg: '歡迎在這裡測試留言功能！你可以問我這份網頁哪個區塊最值得再擴充。',
+          time: '剛剛'
+        }
+      ];
+
+      const STORAGE_KEYS = {
+        theme: 'ai_intro_theme_v1',
+        guestbook: 'ai_intro_guestbook_v1',
+        submission: 'ai_intro_submission_v1'
+      };
+
+      /* =========================================
+         工具函式：Toast 與安全複製
+         ========================================= */
+      let toastTimer = null;
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+      }
+
+      function copyText(text, successMsg = '已複製到剪貼簿') {
+        if (!text) {
+          showToast('沒有可複製的內容');
+          return;
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast(successMsg),
+            () => fallbackCopy(text, successMsg)
+          );
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(successMsg);
+        } catch (err) {
+          showToast('複製失敗，請手動選取複製');
+        }
+      }
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /* =========================================
+         主題切換 (Dark / Light Mode)
+         ========================================= */
+      function initTheme() {
+        const saved = localStorage.getItem(STORAGE_KEYS.theme);
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = saved ? saved === 'dark' : prefersDark;
+        applyTheme(isDark);
+
+        document.getElementById('themeToggle').addEventListener('click', () => {
+          const nextDark = !document.documentElement.classList.contains('dark');
+          localStorage.setItem(STORAGE_KEYS.theme, nextDark ? 'dark' : 'light');
+          applyTheme(nextDark);
+          drawRadarChart();
+        });
+      }
+
+      function applyTheme(isDark) {
+        document.documentElement.classList.toggle('dark', isDark);
+        document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+        document.getElementById('themeLabel').textContent = isDark ? '淺色' : '深色';
+      }
+
+      /* =========================================
+         手機導覽選單
+         ========================================= */
+      function initNav() {
+        const toggle = document.getElementById('menuToggle');
+        const links = document.getElementById('navLinks');
+        toggle.addEventListener('click', () => links.classList.toggle('open'));
+        links.querySelectorAll('a').forEach((a) => {
+          a.addEventListener('click', () => links.classList.remove('open'));
+        });
+      }
+
+      /* =========================================
+         打字機特效
+         ========================================= */
+      function initTypewriter() {
+        const el = document.getElementById('typewriterText');
+        let roleIdx = 0;
+        let charIdx = 0;
+        let deleting = false;
+
+        function tick() {
+          const current = TYPEWRITER_ROLES[roleIdx];
+          if (!deleting) {
+            charIdx++;
+            el.textContent = current.slice(0, charIdx);
+            if (charIdx === current.length) {
+              deleting = true;
+              setTimeout(tick, 1700);
+              return;
+            }
+            setTimeout(tick, 65);
+          } else {
+            charIdx--;
+            el.textContent = current.slice(0, charIdx);
+            if (charIdx === 0) {
+              deleting = false;
+              roleIdx = (roleIdx + 1) % TYPEWRITER_ROLES.length;
+              setTimeout(tick, 350);
+              return;
+            }
+            setTimeout(tick, 35);
+          }
+        }
+        tick();
+      }
+
+      /* =========================================
+         自我介紹語氣切換
+         ========================================= */
+      function initBioTone(currentName = '你的姓名／暱稱') {
+        const tabs = document.querySelectorAll('.tone-btn');
+        const heading = document.getElementById('toneHeading');
+        const output = document.getElementById('bioOutput');
+        let activeTone = 'general';
+
+        function renderTone() {
+          const data = BIO_DATA[activeTone];
+          heading.textContent = data.heading;
+          output.textContent = data.text.replaceAll('【你的姓名／暱稱】', currentName);
+        }
+
+        tabs.forEach((tab) => {
+          tab.addEventListener('click', () => {
+            tabs.forEach((t) => {
+              t.classList.remove('active');
+              t.setAttribute('aria-selected', 'false');
+            });
+            tab.classList.add('active');
+            tab.setAttribute('aria-selected', 'true');
+            activeTone = tab.dataset.tone;
+            renderTone();
+          });
+        });
+
+        document.getElementById('copyBioBtn').addEventListener('click', () => {
+          copyText(output.textContent, '已複製目前語氣的自我介紹');
+        });
+
+        renderTone();
+
+        return function updateBioName(newName) {
+          currentName = newName || '你的姓名／暱稱';
+          renderTone();
+        };
+      }
+
+      /* =========================================
+         技能進度條與雷達圖
+         ========================================= */
+      let currentSkillCategory = 'all';
+
+      function initSkills() {
+        const filterWrap = document.getElementById('skillFilters');
+        filterWrap.addEventListener('click', (e) => {
+          const chip = e.target.closest('.chip');
+          if (!chip) return;
+          filterWrap.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+          chip.classList.add('active');
+          currentSkillCategory = chip.dataset.category;
+          renderSkillBars();
+        });
+
+        renderSkillBars();
+        drawRadarChart();
+        window.addEventListener('resize', drawRadarChart);
+      }
+
+      function renderSkillBars() {
+        const container = document.getElementById('skillBars');
+        const filtered = currentSkillCategory === 'all'
+          ? SKILLS
+          : SKILLS.filter((s) => s.category === currentSkillCategory);
+
+        container.innerHTML = filtered
+          .map(
+            (s) => `
+            <div class="skill-row">
+              <div class="skill-meta">
+                <span>${escapeHTML(s.name)}</span>
+                <span style="color: var(--accent-primary);">${s.level}%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: ${s.level}%;"></div>
+              </div>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      function drawRadarChart() {
+        const canvas = document.getElementById('radarCanvas');
+        if (!canvas) return;
+        const parentWidth = canvas.parentElement.clientWidth - 48;
+        const size = Math.max(240, Math.min(340, parentWidth));
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = size * dpr;
+        canvas.height = size * dpr;
+        canvas.style.width = `${size}px`;
+        canvas.style.height = `${size}px`;
+
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, size, size);
+
+        const isDark = document.documentElement.classList.contains('dark');
+        const gridColor = isDark ? 'rgba(148, 163, 184, 0.22)' : 'rgba(15, 23, 42, 0.12)';
+        const labelColor = isDark ? '#cbd5e1' : '#334155';
+        const fillColor = isDark ? 'rgba(96, 165, 250, 0.28)' : 'rgba(37, 99, 235, 0.22)';
+        const strokeColor = isDark ? '#60a5fa' : '#2563eb';
+
+        const labels = SKILLS.map((s) => s.name.slice(0, 6));
+        const values = SKILLS.map((s) => s.level / 100);
+        const count = labels.length;
+        const cx = size / 2;
+        const cy = size / 2;
+        const radius = size * 0.34;
+
+        // 繪製同心多邊形網格
+        for (let ring = 1; ring <= 4; ring++) {
+          const r = (radius * ring) / 4;
+          ctx.beginPath();
+          for (let i = 0; i < count; i++) {
+            const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+            const x = cx + Math.cos(angle) * r;
+            const y = cy + Math.sin(angle) * r;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = gridColor;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+
+        // 繪製輻射軸線與標籤
+        ctx.font = '600 11px "Noto Sans TC", sans-serif';
+        ctx.fillStyle = labelColor;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+          const x = cx + Math.cos(angle) * radius;
+          const y = cy + Math.sin(angle) * radius;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(x, y);
+          ctx.strokeStyle = gridColor;
+          ctx.stroke();
+
+          const lx = cx + Math.cos(angle) * (radius + 24);
+          const ly = cy + Math.sin(angle) * (radius + 24);
+          ctx.fillText(labels[i], lx, ly);
+        }
+
+        // 繪製數值區域
+        ctx.beginPath();
+        values.forEach((val, i) => {
+          const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+          const x = cx + Math.cos(angle) * radius * val;
+          const y = cy + Math.sin(angle) * radius * val;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.fillStyle = fillColor;
+        ctx.fill();
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      /* =========================================
+         作品集與 Modal
+         ========================================= */
+      function initProjects() {
+        const grid = document.getElementById('projectsGrid');
+        const filterBar = document.getElementById('projectFilters');
+        const modal = document.getElementById('projectModal');
+
+        function render(filter = 'all') {
+          const list = filter === 'all' ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
+          grid.innerHTML = list
+            .map(
+              (p) => `
+              <article class="card project-card" data-id="${p.id}" tabindex="0" role="button" aria-label="查看 ${escapeHTML(p.title)} 詳情">
+                <div>
+                  <div class="section-tag" style="margin-bottom:8px;">${escapeHTML(p.categoryLabel)}</div>
+                  <h3 style="margin:0 0 8px; font-size:1.12rem;">${escapeHTML(p.title)}</h3>
+                  <p style="margin:0; color:var(--text-secondary); font-size:0.92rem;">${escapeHTML(p.summary)}</p>
+                </div>
+                <div class="tag-list">
+                  ${p.tags.map((t) => `<span class="tag">${escapeHTML(t)}</span>`).join('')}
+                </div>
+              </article>
+            `
+            )
+            .join('');
+        }
+
+        function openModal(id) {
+          const p = PROJECTS.find((item) => item.id === id);
+          if (!p) return;
+          document.getElementById('modalCategory').textContent = p.categoryLabel;
+          document.getElementById('modalTitle').textContent = p.title;
+          document.getElementById('modalDesc').textContent = p.summary;
+          document.getElementById('modalAiNote').textContent = p.aiNote;
+          document.getElementById('modalOutcome').textContent = p.outcome;
+          document.getElementById('modalTags').innerHTML = p.tags
+            .map((t) => `<span class="tag">${escapeHTML(t)}</span>`)
+            .join('');
+          modal.classList.add('open');
+        }
+
+        function closeModal() {
+          modal.classList.remove('open');
+        }
+
+        filterBar.addEventListener('click', (e) => {
+          const chip = e.target.closest('.chip');
+          if (!chip) return;
+          filterBar.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+          chip.classList.add('active');
+          render(chip.dataset.filter);
+        });
+
+        grid.addEventListener('click', (e) => {
+          const card = e.target.closest('.project-card');
+          if (card) openModal(card.dataset.id);
+        });
+
+        grid.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            const card = e.target.closest('.project-card');
+            if (card) {
+              e.preventDefault();
+              openModal(card.dataset.id);
+            }
+          }
+        });
+
+        document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeModal();
+        });
+
+        render();
+      }
+
+      /* =========================================
+         時間軸渲染
+         ========================================= */
+      function initTimeline() {
+        const list = document.getElementById('timelineList');
+        list.innerHTML = TIMELINE.map(
+          (item) => `
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">${escapeHTML(item.date)}</div>
+            <h3 style="margin:4px 0 6px; font-size:1.08rem;">${escapeHTML(item.title)}</h3>
+            <p style="margin:0; color:var(--text-secondary); font-size:0.93rem;">${escapeHTML(item.desc)}</p>
+          </div>
+        `
+        ).join('');
+      }
+
+      /* =========================================
+         互動留言板 (localStorage)
+         ========================================= */
+      function initGuestbook() {
+        const form = document.getElementById('guestForm');
+        const listEl = document.getElementById('guestbookList');
+        const clearBtn = document.getElementById('clearGuestBtn');
+
+        function loadEntries() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEYS.guestbook);
+            const parsed = raw ? JSON.parse(raw) : null;
+            return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_GUESTBOOK.slice();
+          } catch (e) {
+            return DEFAULT_GUESTBOOK.slice();
+          }
+        }
+
+        function saveEntries(entries) {
+          try {
+            localStorage.setItem(STORAGE_KEYS.guestbook, JSON.stringify(entries));
+          } catch (e) {
+            showToast('無法寫入本機儲存空間');
+          }
+        }
+
+        function renderEntries() {
+          const entries = loadEntries();
+          listEl.innerHTML = entries
+            .map(
+              (item) => `
+              <div class="guest-item">
+                <div class="guest-meta">
+                  <strong style="color:var(--text-primary);">${escapeHTML(item.name)}</strong>
+                  <span>${escapeHTML(item.time)}</span>
+                </div>
+                <div style="font-size:0.92rem; color:var(--text-secondary);">${escapeHTML(item.msg)}</div>
+              </div>
+            `
+            )
+            .join('');
+        }
+
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('guestName').value.trim();
+          const msg = document.getElementById('guestMsg').value.trim();
+          if (!name || !msg) return;
+
+          const now = new Date();
+          const timeStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+          const entries = loadEntries();
+          entries.unshift({ name, msg, time: timeStr });
+          saveEntries(entries);
+          renderEntries();
+          form.reset();
+          showToast('已新增留言（已存於 localStorage）');
+        });
+
+        clearBtn.addEventListener('click', () => {
+          saveEntries(DEFAULT_GUESTBOOK.slice());
+          renderEntries();
+          showToast('已重設為範例留言');
+        });
+
+        renderEntries();
+      }
+
+      /* =========================================
+         作業繳交資訊填寫小工具
+         ========================================= */
+      function initSubmission(updateBioName) {
+        const fields = {
+          name: document.getElementById('subName'),
+          chatUrl: document.getElementById('subChatUrl'),
+          githubUrl: document.getElementById('subGithubUrl'),
+          summary: document.getElementById('subSummary')
+        };
+        const preview = document.getElementById('submissionPreview');
+
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.submission) || 'null');
+          if (saved) {
+            if (saved.name) fields.name.value = saved.name;
+            if (saved.chatUrl) fields.chatUrl.value = saved.chatUrl;
+            if (saved.githubUrl) fields.githubUrl.value = saved.githubUrl;
+            if (saved.summary) fields.summary.value = saved.summary;
+          }
+        } catch (e) {
+          // 忽略儲存讀取錯誤
+        }
+
+        function buildText() {
+          const name = fields.name.value.trim() || '你的姓名／暱稱';
+          const chatUrl = fields.chatUrl.value.trim() || '（尚未填入 Gemini / ChatGPT 對話網址）';
+          const githubUrl = fields.githubUrl.value.trim() || '（尚未填入 GitHub 網址）';
+          const summary = fields.summary.value.trim() || '（尚未填入功能說明）';
+
+          return [
+            `【作業繳交】${name}`,
+            `- AI 對話網址：${chatUrl}`,
+            `- GitHub 網址：${githubUrl}`,
+            `- 網頁功能性簡要說明：${summary}`
+          ].join('\n');
+        }
+
+        function updatePreview() {
+          const text = buildText();
+          preview.textContent = text;
+          try {
+            localStorage.setItem(
+              STORAGE_KEYS.submission,
+              JSON.stringify({
+                name: fields.name.value,
+                chatUrl: fields.chatUrl.value,
+                githubUrl: fields.githubUrl.value,
+                summary: fields.summary.value
+              })
+            );
+          } catch (e) {
+            // 忽略儲存寫入錯誤
+          }
+          return text;
+        }
+
+        function syncNameToPage() {
+          const name = fields.name.value.trim() || '你的姓名／暱稱';
+          ['navBrandName', 'heroName', 'cardName', 'footerName'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = name;
+          });
+          if (typeof updateBioName === 'function') updateBioName(name);
+          showToast('已同步姓名至全站');
+        }
+
+        Object.values(fields).forEach((input) => {
+          input.addEventListener('input', updatePreview);
+        });
+
+        document.getElementById('copySubmissionBtn').addEventListener('click', () => {
+          copyText(updatePreview(), '已複製作業繳交文字');
+        });
+
+        document.getElementById('applyProfileBtn').addEventListener('click', syncNameToPage);
+
+        updatePreview();
+      }
+
+      /* =========================================
+         快速複製 Email 與年份
+         ========================================= */
+      function initQuickActions() {
+        document.getElementById('copyEmailBtn').addEventListener('click', () => {
+          const email = document.getElementById('cardEmail').textContent.trim();
+          copyText(email, `已複製 Email：${email}`);
+        });
+        document.getElementById('year').textContent = String(new Date().getFullYear());
+      }
+
+      /* =========================================
+         啟動
+         ========================================= */
+      document.addEventListener('DOMContentLoaded', () => {
+        initTheme();
+        initNav();
+        initTypewriter();
+        const updateBioName = initBioTone();
+        initSkills();
+        initProjects();
+        initTimeline();
+        initGuestbook();
+        initSubmission(updateBioName);
+        initQuickActions();
+      });
+    })();
+  </script>
+</body>
+</html>
